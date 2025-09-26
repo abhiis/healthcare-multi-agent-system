@@ -1,0 +1,276 @@
+# Healthcare Multi-Agent System Configuration
+# Agent configurations and system settings
+
+agents:
+  data_ingestion:
+    model: "gpt-4"
+    temperature: 0.1
+    max_tokens: 2000
+    timeout: 30
+    validation_rules:
+      required_fields:
+        - "claim_id"
+        - "patient_id"
+        - "provider_id"
+        - "claim_date"
+        - "service_date"
+        - "diagnosis_codes"
+        - "procedure_codes"
+        - "total_amount"
+        - "insurance_type"
+      numeric_fields:
+        - "total_amount"
+        - "patient_responsibility"
+        - "patient_age"
+      date_fields:
+        - "claim_date"
+        - "service_date"
+      code_patterns:
+        diagnosis_codes: "^[A-Z]\\d{2}(\\.\\d{1,4})?$"
+        procedure_codes: "^\\d{5}$"
+
+  medical_analysis:
+    model: "gpt-4"
+    temperature: 0.2
+    max_tokens: 1500
+    medical_knowledge_base: "./data/medical_codes/"
+    icd10_version: "2024"
+    cpt_version: "2024"
+    hcpcs_version: "2024"
+    clinical_rules:
+      diagnosis_procedure_consistency:
+        I10: ["99213", "99214", "99215", "93000"]
+        E11.9: ["99213", "99214", "99215", "80053", "A4253"]
+        M79.3: ["99213", "99214", "71020"]
+        K21.9: ["99213", "99214", "76700"]
+        F32.9: ["99213", "99214", "99215"]
+        G43.909: ["99213", "99214", "71020"]
+        J44.1: ["99213", "99214", "99215", "71020"]
+        N18.6: ["99213", "99214", "99215", "80053", "36415"]
+      severity_treatment_mapping:
+        mild: ["99213", "36415"]
+        moderate: ["99214", "80053", "93000"]
+        severe: ["99215", "80053", "93000", "71020"]
+
+  risk_assessment:
+    model: "gpt-4"
+    temperature: 0.1
+    max_tokens: 1000
+    risk_threshold: 0.7
+    risk_models:
+      medical_risk_weights:
+        diagnosis_complexity: 0.3
+        procedure_complexity: 0.2
+        emergency_claim: 0.2
+        multiple_diagnoses: 0.1
+        multiple_procedures: 0.1
+        high_cost_procedures: 0.1
+      financial_risk_weights:
+        claim_amount: 0.4
+        patient_responsibility: 0.2
+        cost_vs_estimate: 0.2
+        payment_history: 0.1
+        insurance_type: 0.1
+      fraud_detection:
+        billing_patterns:
+          unusual_frequency:
+            threshold: 5
+            timeframe: "30_days"
+          round_numbers:
+            threshold: 0.8
+          identical_amounts:
+            threshold: 3
+        provider_patterns:
+          new_provider:
+            risk_increase: 0.2
+          high_volume:
+            threshold: 100
+            timeframe: "30_days"
+        patient_patterns:
+          frequent_claims:
+            threshold: 10
+            timeframe: "90_days"
+          multiple_providers:
+            threshold: 5
+            timeframe: "30_days"
+
+  decision_making:
+    model: "gpt-4"
+    temperature: 0.1
+    max_tokens: 1000
+    confidence_threshold: 0.8
+    decision_rules:
+      approval_criteria:
+        medical_appropriateness_threshold: 0.7
+        risk_score_threshold: 0.6
+        fraud_risk_threshold: 0.3
+        cost_reasonableness_threshold: 0.8
+      rejection_criteria:
+        medical_appropriateness_threshold: 0.3
+        risk_score_threshold: 0.8
+        fraud_risk_threshold: 0.7
+        cost_reasonableness_threshold: 0.2
+      human_review_criteria:
+        confidence_threshold: 0.8
+        high_amount_threshold: 10000
+        complex_case_threshold: 0.6
+    coverage_policies:
+      standard_coverage:
+        preventive_care: 1.0
+        primary_care: 0.8
+        specialist_care: 0.7
+        emergency_care: 0.9
+        prescription_drugs: 0.6
+      excluded_services:
+        - "cosmetic_surgery"
+        - "experimental_treatment"
+        - "alternative_medicine"
+        - "dental_cosmetic"
+        - "vision_cosmetic"
+      prior_authorization_required:
+        - "surgery"
+        - "mri"
+        - "ct_scan"
+        - "specialist_referral"
+        - "high_cost_drugs"
+
+  human_loop:
+    model: "gpt-4"
+    temperature: 0.3
+    max_tokens: 1500
+    escalation_threshold: 0.8
+    escalation_rules:
+      escalation_triggers:
+        high_fraud_risk:
+          threshold: 0.7
+          escalation_type: "FRAUD_INVESTIGATION"
+          priority: "HIGH"
+          due_hours: 4
+        medical_complexity:
+          threshold: 0.8
+          escalation_type: "MEDICAL_REVIEW"
+          priority: "MEDIUM"
+          due_hours: 24
+        high_cost:
+          threshold: 10000
+          escalation_type: "FINANCIAL_REVIEW"
+          priority: "MEDIUM"
+          due_hours: 48
+        policy_ambiguity:
+          threshold: 0.6
+          escalation_type: "POLICY_REVIEW"
+          priority: "LOW"
+          due_hours: 72
+      auto_approval_rules:
+        low_risk_approval:
+          max_amount: 1000
+          max_risk_score: 0.3
+          confidence_threshold: 0.9
+    reviewers:
+      medical_reviewer:
+        name: "Dr. Sarah Johnson"
+        specialty: "Internal Medicine"
+        experience_years: 15
+        availability: "business_hours"
+        max_cases_per_day: 20
+      financial_reviewer:
+        name: "John Smith"
+        specialty: "Healthcare Finance"
+        experience_years: 10
+        availability: "business_hours"
+        max_cases_per_day: 30
+      fraud_investigator:
+        name: "Lisa Chen"
+        specialty: "Fraud Investigation"
+        experience_years: 8
+        availability: "24/7"
+        max_cases_per_day: 15
+      policy_reviewer:
+        name: "Michael Brown"
+        specialty: "Healthcare Policy"
+        experience_years: 12
+        availability: "business_hours"
+        max_cases_per_day: 25
+
+  documentation:
+    model: "gpt-4"
+    temperature: 0.1
+    max_tokens: 2000
+    audit_trail: true
+    compliance_requirements:
+      hipaa:
+        data_privacy: true
+        audit_trail: true
+        access_controls: true
+        encryption: true
+        retention_period: 2555
+      sox:
+        financial_controls: true
+        audit_trail: true
+        segregation_of_duties: true
+        documentation: true
+      pci_dss:
+        payment_security: true
+        data_encryption: true
+        access_controls: true
+        monitoring: true
+      healthcare_billing:
+        cpt_coding: true
+        icd10_coding: true
+        medical_necessity: true
+        prior_authorization: true
+        appeals_process: true
+
+workflow:
+  max_processing_time: 300
+  parallel_agents: 3
+  human_escalation_threshold: 0.8
+  retry_attempts: 3
+  state_persistence: true
+  langgraph:
+    enable_conditional_edges: true
+    enable_parallel_processing: true
+    max_concurrent_nodes: 3
+  crewai:
+    enable_agent_delegation: true
+    enable_task_coordination: true
+    max_concurrent_tasks: 5
+
+healthcare:
+  medical_codes_path: "./data/medical_codes/"
+  icd10_version: "2024"
+  cpt_version: "2024"
+  hcpcs_version: "2024"
+  data_retention_days: 2555
+  privacy_mode: true
+  hipaa_compliant: true
+
+risk_assessment:
+  high_threshold: 0.8
+  medium_threshold: 0.5
+  low_threshold: 0.2
+  fraud_detection: true
+  geographic_risk_factors:
+    high_fraud_areas: ["90210", "10001", "60601"]
+    rural_areas: ["59000", "59099"]
+    urban_areas: ["10000", "99999"]
+  temporal_risk_factors:
+    weekend_claims: 0.1
+    holiday_claims: 0.15
+    after_hours: 0.1
+    rapid_sequence: 0.2
+
+monitoring:
+  enable_metrics: true
+  prometheus_port: 8000
+  log_level: "INFO"
+  performance_tracking: true
+  error_tracking: true
+  audit_logging: true
+
+security:
+  jwt_secret_key: "your_jwt_secret_key_here"
+  encryption_key: "your_encryption_key_here"
+  api_rate_limit: 100
+  access_controls: true
+  data_encryption: true
